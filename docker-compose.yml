@@ -1,0 +1,28 @@
+services:
+  transcribe:
+    build: .
+    image: whisperx-local:latest
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HF_TOKEN: ${HF_TOKEN:?HF_TOKEN must be set in .env}
+      WHISPER_MODEL: ${WHISPER_MODEL:-medium}
+      LANGUAGE:      ${LANGUAGE:-}
+      DEVICE:        ${DEVICE:-cpu}
+      COMPUTE_TYPE:  ${COMPUTE_TYPE:-int8}
+      MIN_SPEAKERS:  ${MIN_SPEAKERS:-}
+      MAX_SPEAKERS:  ${MAX_SPEAKERS:-}
+      OUTPUT_DIR:    /data/output
+    volumes:
+      - ./data:/data
+      # Persistent model cache
+      - whisperx-models:/models
+    # Comment the next lines out if no NVIDIA GPU given.
+    # Set DEVICE=cuda and COMPUTE_TYPE=float16 in .env if GPU present.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - capabilities: [gpu]
+
+volumes:
+  whisperx-models:
